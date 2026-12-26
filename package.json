@@ -15,6 +15,7 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "biome": "^0.3.3",
     "hono": "^5.0.5",
     "hono-sessions": "^0.8.1"
   }

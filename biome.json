@@ -1,0 +1,13 @@
+{
+  "formatter": {
+    "includes": ["**", "!tsconfig.json"],
+    "indentStyle": "space"
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}
