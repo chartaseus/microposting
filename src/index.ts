@@ -3,6 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { sessionMiddleware } from "hono-sessions";
 import { renderer } from "./middleware/renderer.ts";
 import { loadAuth, sessionOptions } from "./middleware/sessions.ts";
+import { auth } from "./routes/auth.tsx";
 
 const app = new Hono();
 
@@ -24,6 +25,6 @@ app.use("*", sessionMiddleware(sessionOptions));
 app.use("*", loadAuth);
 app.use("*", renderer);
 
-app.get("/", (c) => c.text("Hono!"));
+app.route("/", auth);
 
 export default app;
