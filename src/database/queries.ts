@@ -1,0 +1,40 @@
+import { db } from "./db";
+
+const TABLE = "micros";
+
+// returns false if a post already exists within the last ~2 seconds.
+// intentional: swallows double-click submits, the first post is already saved.
+// (the window is 2s, not 1s, so a double click straddling a second boundary is still caught)
+function addPost({
+  id,
+  raw_text,
+  rendered_text,
+  tags,
+}: {
+  id: number;
+  raw_text: string;
+  rendered_text: string;
+  tags: string | null;
+}): boolean {
+  const result = db
+    .query(`INSERT INTO ${TABLE} (id, raw_text, rendered_text, tags)
+          SELECT :id, :raw_text, :rendered_text, :tags
+          WHERE NOT EXISTS (SELECT 1 FROM ${TABLE} WHERE id >= :id - 1)
+          RETURNING id;`)
+    .get({ id, raw_text, rendered_text, tags });
+
+  return !!result;
+}
+
+function getTags() {
+  const result = db
+    .query(`SELECT DISTINCT tag_item.value AS tag
+        FROM ${TABLE}, json_each(${TABLE}.tags) AS tag_item
+        WHERE tags IS NOT NULL
+        ORDER BY tag;`)
+    .all() as { tag: string }[];
+
+  return result.map((row) => row.tag as string);
+}
+
+export { addPost, getTags };

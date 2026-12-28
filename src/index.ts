@@ -5,6 +5,7 @@ import { sessionMiddleware } from "hono-sessions";
 import { renderer } from "./middleware/renderer.ts";
 import { loadAuth, sessionOptions } from "./middleware/sessions.ts";
 import { auth } from "./routes/auth.tsx";
+import { micro } from "./routes/micro.tsx";
 
 const app = new Hono();
 
@@ -28,5 +29,6 @@ app.use("*", renderer);
 app.use(trimTrailingSlash());
 
 app.route("/", auth);
+app.route("/", micro);
 
 export default app;
