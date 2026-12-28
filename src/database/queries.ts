@@ -1,3 +1,4 @@
+import type { Micro, Record } from "../../types";
 import { db } from "./db";
 
 const TABLE = "micros";
@@ -37,4 +38,30 @@ function getTags() {
   return result.map((row) => row.tag as string);
 }
 
-export { addPost, getTags };
+/** get all undeleted microposts */
+function getPublicPosts(): Micro[] {
+  const rows = db
+    .query(
+      `SELECT *
+      FROM ${TABLE}
+      WHERE is_deleted = FALSE
+      ORDER BY id DESC
+      LIMIT 100;`,
+    )
+    .all() as Record[];
+
+  return rows.map(toMicro);
+}
+
+function toMicro(row: Record): Micro {
+  return {
+    id: Number(row.id),
+    raw_text: String(row.raw_text),
+    rendered_text: String(row.rendered_text ?? ""),
+    tags: row.tags == null ? [] : JSON.parse(String(row.tags)),
+    modified: row.modified == null ? null : Number(row.modified),
+    is_deleted: row.is_deleted ? 1 : 0,
+  };
+}
+
+export { addPost, getPublicPosts, getTags };

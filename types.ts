@@ -29,4 +29,13 @@ interface Micro {
   is_deleted: 0 | 1;
 }
 
-export type { Micro, PostForm };
+interface Record {
+  id: number;
+  raw_text: string;
+  rendered_text: string;
+  tags?: string;
+  modified?: number;
+  is_deleted: 0 | 1;
+}
+
+export type { Micro, PostForm, Record };

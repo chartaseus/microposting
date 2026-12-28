@@ -1,8 +1,9 @@
 import { type Context, Hono } from "hono";
-import { addPost, getTags } from "../database/queries";
+import { addPost, getPublicPosts, getTags } from "../database/queries";
 import { requireAuth } from "../middleware/sessions";
 import { readPostForm } from "../utils";
 import { Form } from "../views/Form";
+import { Microposting } from "../views/Microposting";
 
 async function postPage(c: Context) {
   return c.render(<Form tags={getTags()} action="/post" />, {
@@ -24,8 +25,24 @@ async function post(c: Context) {
   return c.redirect("/");
 }
 
+async function frontPage(c: Context) {
+  const micros = getPublicPosts();
+  const wantsJson = c.req.query("json") === "1";
+
+  if (wantsJson) {
+    return c.json(micros);
+  } else {
+    return c.render(<Microposting micros={micros} />, {
+      showHeader: false,
+      showFooter: false,
+      stylesheet: "/microposting.css",
+    });
+  }
+}
+
 const micro = new Hono();
 
+micro.get("/", frontPage);
 micro.get("/post", requireAuth, postPage);
 micro.post("/post", requireAuth, post);
 

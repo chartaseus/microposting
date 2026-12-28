@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { Marked } from "marked";
 import type { PostForm } from "../types";
+import { user } from "../userConfig";
 
 const md = new Marked({ breaks: true });
 
@@ -72,4 +73,31 @@ function stringifyTags(tags: string[] | string | undefined, newTag: string) {
   return unique.length ? JSON.stringify(unique) : null;
 }
 
-export { readPostForm };
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeZone: user.timeZone,
+});
+const longDate = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "medium",
+  timeZone: user.timeZone,
+});
+
+/**
+ * Formats a UTC date string or Unix timestamp using the user's timezone.
+ *
+ * @param utcOrUnix - A UTC date string or Unix timestamp in seconds.
+ * @param format - `"short"` returns the date only; `"long"` returns the date and time. Defaults to `"long"`.
+ * @returns The formatted date, with the time included only for `"long"`.
+ */
+function formatDate(
+  utcOrUnix: string | number,
+  format: "short" | "long" = "long",
+) {
+  if (typeof utcOrUnix === "number") utcOrUnix = utcOrUnix * 1000;
+  const formatter = format === "long" ? longDate : shortDate;
+
+  return formatter.format(new Date(utcOrUnix));
+}
+
+export { formatDate, readPostForm };
