@@ -99,6 +99,17 @@ function editPost({
   return result.length > 0;
 }
 
+function softDeletePost(id: number): boolean {
+  const result = db
+    .query(`UPDATE ${TABLE}
+            SET is_deleted = TRUE
+            WHERE id = ?
+            RETURNING is_deleted;`)
+    .values(id);
+
+  return !!result[0]?.[0];
+}
+
 function toMicro(row: Record): Micro {
   return {
     id: Number(row.id),
@@ -110,4 +121,12 @@ function toMicro(row: Record): Micro {
   };
 }
 
-export { addPost, editPost, getAllPosts, getPostById, getPublicPosts, getTags };
+export {
+  addPost,
+  editPost,
+  getAllPosts,
+  getPostById,
+  getPublicPosts,
+  getTags,
+  softDeletePost,
+};

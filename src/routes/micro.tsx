@@ -6,6 +6,7 @@ import {
   getPostById,
   getPublicPosts,
   getTags,
+  softDeletePost,
 } from "../database/queries";
 import { requireAuth } from "../middleware/sessions";
 import { readPostForm } from "../utils";
@@ -96,6 +97,12 @@ async function edit(c: Context) {
   return c.redirect(`/manage#${id}`);
 }
 
+async function softDelete(c: Context) {
+  const id = Number(c.req.param("id"));
+  if (!(softDeletePost(id))) return c.notFound();
+  return c.redirect(`/manage#${id}`);
+}
+
 const ID = "/:id{[0-9]+}";
 
 const micro = new Hono();
@@ -108,5 +115,6 @@ micro.post("/post", requireAuth, post);
 micro.get("/manage", requireAuth, managePage);
 micro.get(`${ID}/edit`, requireAuth, editPage);
 micro.post(`${ID}/edit`, requireAuth, edit);
+micro.post(`${ID}/delete`, requireAuth, softDelete);
 
 export { micro };
