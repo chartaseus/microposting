@@ -1,6 +1,10 @@
 import { Database } from "bun:sqlite";
+import { mkdirSync } from "node:fs";
 
-const DB_PATH = "./data/microposting.sqlite";
+const DATA_PATH = "./.data"
+const DB_PATH = `${DATA_PATH}/microposting.sqlite`;
+
+mkdirSync(DATA_PATH, { recursive: true });
 
 export const db = new Database(DB_PATH, { create: true, strict: true });
 
