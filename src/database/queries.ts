@@ -70,6 +70,35 @@ async function getPostById(id: number): Promise<Micro | undefined> {
   return result ? toMicro(result) : undefined;
 }
 
+function editPost({
+  id,
+  raw_text,
+  rendered_text,
+  tags,
+  modified,
+  is_deleted,
+}: {
+  id: number;
+  raw_text: string;
+  rendered_text: string;
+  tags: string | null;
+  modified: number;
+  is_deleted: 0 | 1;
+}): boolean {
+  const result = db
+    .query(`UPDATE ${TABLE}
+            SET raw_text = :raw_text,
+              rendered_text = :rendered_text,
+              tags = :tags,
+              modified = :modified,
+              is_deleted = :is_deleted
+            WHERE id = :id
+            RETURNING id;`)
+    .values({ id, raw_text, rendered_text, tags, modified, is_deleted });
+
+  return result.length > 0;
+}
+
 function toMicro(row: Record): Micro {
   return {
     id: Number(row.id),
@@ -81,4 +110,4 @@ function toMicro(row: Record): Micro {
   };
 }
 
-export { addPost, getAllPosts, getPostById, getPublicPosts, getTags };
+export { addPost, editPost, getAllPosts, getPostById, getPublicPosts, getTags };
