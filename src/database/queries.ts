@@ -62,6 +62,14 @@ function getAllPosts(): Micro[] {
   return rows.map(toMicro);
 }
 
+async function getPostById(id: number): Promise<Micro | undefined> {
+  const result = (await db
+    .query(`SELECT * FROM ${TABLE} WHERE id = ?;`)
+    .get(id)) as Record;
+
+  return result ? toMicro(result) : undefined;
+}
+
 function toMicro(row: Record): Micro {
   return {
     id: Number(row.id),
@@ -73,4 +81,4 @@ function toMicro(row: Record): Micro {
   };
 }
 
-export { addPost, getAllPosts, getPublicPosts, getTags };
+export { addPost, getAllPosts, getPostById, getPublicPosts, getTags };
