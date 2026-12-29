@@ -1,3 +1,4 @@
+import { serveStatic } from "@hono/bun";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { trimTrailingSlash } from "hono/trailing-slash";
@@ -23,6 +24,10 @@ app.use(
     xFrameOptions: false,
   }),
 );
+
+app.use("/:filename{.+\\.css}", serveStatic({ root: "./src/public/" }));
+app.get("/:filename{.+\\.css}", serveStatic({}));
+
 app.use("*", sessionMiddleware(sessionOptions));
 app.use("*", loadAuth);
 app.use("*", renderer);

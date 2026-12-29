@@ -15,6 +15,7 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "@hono/bun": "^1.0.3",
     "bcryptjs": "^3.0.3",
     "biome": "^0.3.3",
     "hono": "^5.0.5",
