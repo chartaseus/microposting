@@ -1,8 +1,14 @@
 import { type Context, Hono } from "hono";
-import { addPost, getPublicPosts, getTags } from "../database/queries";
+import {
+  addPost,
+  getAllPosts,
+  getPublicPosts,
+  getTags,
+} from "../database/queries";
 import { requireAuth } from "../middleware/sessions";
 import { readPostForm } from "../utils";
 import { Form } from "../views/Form";
+import { Manage } from "../views/Manage";
 import { Microposting } from "../views/Microposting";
 
 async function postPage(c: Context) {
@@ -40,10 +46,15 @@ async function frontPage(c: Context) {
   }
 }
 
+async function managePage(c: Context) {
+  return c.render(<Manage micros={getAllPosts()} />, { title: "Manage" });
+}
+
 const micro = new Hono();
 
 micro.get("/", frontPage);
 micro.get("/post", requireAuth, postPage);
 micro.post("/post", requireAuth, post);
+micro.get("/manage", requireAuth, managePage);
 
 export { micro };

@@ -53,6 +53,15 @@ function getPublicPosts(): Micro[] {
   return rows.map(toMicro);
 }
 
+/** get all micros including deleted ones */
+function getAllPosts(): Micro[] {
+  const rows = db
+    .query(`SELECT * FROM ${TABLE} ORDER BY id DESC;`)
+    .all() as Record[];
+
+  return rows.map(toMicro);
+}
+
 function toMicro(row: Record): Micro {
   return {
     id: Number(row.id),
@@ -64,4 +73,4 @@ function toMicro(row: Record): Micro {
   };
 }
 
-export { addPost, getPublicPosts, getTags };
+export { addPost, getAllPosts, getPublicPosts, getTags };
