@@ -15,7 +15,7 @@ import { Form } from "../views/Form";
 import { Manage } from "../views/Manage";
 import { Microposting } from "../views/Microposting";
 
-async function postPage(c: Context) {
+function postPage(c: Context) {
   return c.render(<Form tags={getTags()} action="/post" />, {
     title: "Post",
   });
@@ -35,7 +35,7 @@ async function post(c: Context) {
   return c.redirect("/");
 }
 
-async function frontPage(c: Context) {
+function frontPage(c: Context) {
   const micros = getPublicPosts();
   const wantsJson = c.req.query("json") === "1";
 
@@ -50,9 +50,9 @@ async function frontPage(c: Context) {
   }
 }
 
-async function microPage(c: Context) {
+function microPage(c: Context) {
   const id = Number(c.req.param("id"));
-  const micro = await getPostById(id);
+  const micro = getPostById(id);
   if (!micro || micro.is_deleted) return c.notFound();
 
   return c.render(<Article micro={micro} />, {
@@ -61,13 +61,13 @@ async function microPage(c: Context) {
   });
 }
 
-async function managePage(c: Context) {
+function managePage(c: Context) {
   return c.render(<Manage micros={getAllPosts()} />, { title: "Manage" });
 }
 
-async function editPage(c: Context) {
+function editPage(c: Context) {
   const id = parseInt(c.req.param("id") ?? "", 10);
-  const micro = await getPostById(id);
+  const micro = getPostById(id);
   if (!micro) return c.notFound();
   const tags = getTags();
   return c.render(<Form micro={micro} tags={tags} action={`/${id}/edit`} />, {
@@ -97,9 +97,9 @@ async function edit(c: Context) {
   return c.redirect(`/manage#${id}`);
 }
 
-async function softDelete(c: Context) {
+function softDelete(c: Context) {
   const id = Number(c.req.param("id"));
-  if (!(softDeletePost(id))) return c.notFound();
+  if (!softDeletePost(id)) return c.notFound();
   return c.redirect(`/manage#${id}`);
 }
 

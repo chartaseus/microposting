@@ -62,10 +62,10 @@ function getAllPosts(): Micro[] {
   return rows.map(toMicro);
 }
 
-async function getPostById(id: number): Promise<Micro | undefined> {
-  const result = (await db
+function getPostById(id: number): Micro | undefined {
+  const result = db
     .query(`SELECT * FROM ${TABLE} WHERE id = ?;`)
-    .get(id)) as Record;
+    .get(id) as Record;
 
   return result ? toMicro(result) : undefined;
 }
